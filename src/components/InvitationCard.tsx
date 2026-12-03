@@ -68,131 +68,59 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ guest, showActio
 
   return (
     <div className="w-full flex flex-col items-center">
-      {/* Old-School Nigerian Royal IV Preview Design */}
+      {/* Professional Designer Flyer Preview with Dynamic Guest Code & Name */}
       <div 
         id="printable-invitation"
-        className="relative w-full max-w-4xl bg-gradient-to-br from-[#040d1e] via-[#07162c] to-[#040b17] text-[#fbf8f1] rounded-2xl shadow-2xl overflow-hidden border-[6px] border-[#d4af37] p-6 sm:p-10"
-        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+        className="relative w-full max-w-2xl bg-[#07142b] rounded-2xl shadow-2xl overflow-hidden border-4 border-amber-400"
       >
-        {/* Inner Fine Gold Frame & Baroque Corners */}
-        <div className="absolute inset-3 border border-[#d4af37]/60 pointer-events-none rounded-xl"></div>
-        <div className="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-[#f3d37a] pointer-events-none"></div>
-        <div className="absolute top-4 right-4 w-16 h-16 border-t-2 border-r-2 border-[#f3d37a] pointer-events-none"></div>
-        <div className="absolute bottom-4 left-4 w-16 h-16 border-b-2 border-l-2 border-[#f3d37a] pointer-events-none"></div>
-        <div className="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-[#f3d37a] pointer-events-none"></div>
-
-        {/* Royal Header */}
-        <div className="text-center mb-8 relative z-10">
-          <p className="text-[#f3d37a] font-sans tracking-[0.2em] text-[11px] sm:text-xs uppercase mb-1 font-bold">
-            With hearts full of thanksgiving to Almighty God
-          </p>
-          <p className="text-slate-300 font-editorial italic text-base sm:text-lg mb-2">
-            The Children & Family cordially invite you to the
-          </p>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#f3d37a] tracking-tight drop-shadow">
-            80th Birthday Celebration
-          </h2>
-          <div className="w-48 h-0.5 bg-[#d4af37]/60 mx-auto my-3"></div>
-          <p className="text-slate-300 font-editorial italic text-sm sm:text-base">
-            in honor of our beloved matriarch
-          </p>
-          <h1 className="text-4xl sm:text-6xl font-black text-white uppercase tracking-wider mt-1 drop-shadow-md">
-            Mum E. O. Dada
-          </h1>
-          <p className="text-xs sm:text-sm text-[#f3d37a] font-sans tracking-[0.2em] uppercase mt-2 font-semibold">
-            A Life of Grace, Wisdom and Enduring Impact
-          </p>
+        {/* Hidden QR container for canvas export */}
+        <div ref={qrWrapperRef} className="hidden">
+          <QRCodeCanvas value={guest.invitation_code} size={200} level="H" includeMargin={true} />
         </div>
 
-        {/* Main Content Grid: Left Portrait, Right Event Details */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-6 relative z-10">
-          
-          {/* Left: Honoree Portrait */}
-          <div className="md:col-span-5 flex flex-col items-center">
-            <div className="relative w-48 sm:w-64 h-60 sm:h-80 rounded-xl overflow-hidden border-2 border-[#d4af37] shadow-2xl bg-[#0a1d40]">
-              <img 
-                src="/assets/aistudio/WhatsApp_Image_2026-12-03_at_12.22.08_PM_9ec7ba23.jpeg" 
-                alt="Mum E. O. Dada"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-            <div className="mt-3 bg-[#d4af37]/15 border border-[#d4af37]/30 px-3 py-1 rounded-full">
-              <span className="text-xs text-[#f3d37a] font-sans font-medium">Matriarch & Icon</span>
-            </div>
-          </div>
+        {/* Flyer Image Container */}
+        <div className="relative w-full">
+          <img 
+            src="/public/assets/aistudio/file_00000000df4c8210b60623d44cd6cbb9_878fdf4b.png" 
+            alt="80th Birthday Invitation Flyer - Mum E. O. Dada"
+            className="w-full h-auto block"
+          />
 
-          {/* Right: Event Details Box */}
-          <div className="md:col-span-7 space-y-4 font-sans bg-white/[0.04] p-5 sm:p-6 rounded-2xl border border-[#d4af37]/30 backdrop-blur-sm">
-            
-            <div>
-              <span className="text-[11px] uppercase tracking-widest text-[#f3d37a] font-bold block mb-0.5">Date & Time</span>
-              <p className="text-base sm:text-lg font-serif font-bold text-white">
-                Saturday, 26th December, 2026 · 12:00 Noon
-              </p>
-            </div>
-
-            <div>
-              <span className="text-[11px] uppercase tracking-widest text-[#f3d37a] font-bold block mb-0.5">Venue</span>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                NUT Events Hall, Adjacent to Oluyole Police Station, Off Town Planning, Ring Road, Ibadan
-              </p>
-            </div>
-
-            <div className="pt-2 border-t border-white/10">
-              <span className="text-[11px] uppercase tracking-widest text-[#f3d37a] font-bold block mb-0.5">Dress Code</span>
-              <p className="text-xs sm:text-sm text-white font-medium">
-                White attire with any shade of blue as headgear (gele) or cap.
-              </p>
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Bottom Section: Official Guest Pass & QR Code */}
-        <div className="mt-8 pt-6 border-t border-[#d4af37]/30 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center relative z-10">
-          
-          <div className="sm:col-span-8 space-y-2">
-            <div className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-[#f3d37a]" />
-              <span className="text-[11px] uppercase tracking-widest text-[#f3d37a] font-bold">Official Admission Pass</span>
-            </div>
-            <div>
-              <p className="text-xs text-slate-400">Registered Guest:</p>
-              <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#f3d37a]">
-                {guest.full_name}
-              </h3>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <div>
-                <span className="text-[11px] text-slate-400 block">Invitation Code:</span>
-                <span className="text-base sm:text-lg font-mono font-bold text-[#f3d37a] bg-black/50 px-3 py-1 rounded border border-[#d4af37]/40 tracking-wider">
-                  {guest.invitation_code}
-                </span>
-              </div>
-              <div className="bg-[#d4af37]/15 px-3 py-1 rounded border border-[#d4af37]/30">
-                <span className="text-[11px] text-[#f3d37a] font-bold block">Access Limit</span>
-                <span className="text-xs text-white">Valid for 1 Person Only</span>
-              </div>
-            </div>
-            <p className="text-xs text-slate-400 pt-1">
-              RSVP: 08038008700, 08038186010
+          {/* Guest Name Overlay Badge (Top Left) */}
+          <div className="absolute top-4 left-4 bg-[#07162c]/90 border border-amber-400/80 px-3.5 py-2 rounded-xl shadow-lg backdrop-blur-sm max-w-[240px] sm:max-w-[280px]">
+            <p className="text-[10px] sm:text-[11px] font-sans font-bold text-amber-300 uppercase tracking-widest">
+              Registered Guest
+            </p>
+            <p className="text-sm sm:text-base font-serif font-bold text-white truncate">
+              {guest.full_name}
             </p>
           </div>
 
-          {/* QR Code */}
-          <div ref={qrWrapperRef} className="sm:col-span-4 flex flex-col items-center justify-center bg-white p-3 rounded-xl shadow-lg border border-[#d4af37]">
+          {/* QR Code Overlay (Bottom Left) */}
+          <div className="absolute bottom-4 left-4 bg-white p-2 rounded-xl shadow-xl border-2 border-amber-400 flex flex-col items-center">
             <QRCodeCanvas 
               value={guest.invitation_code} 
-              size={110}
+              size={64}
               level="H"
               includeMargin={true}
             />
-            <span className="text-[10px] text-slate-800 font-mono font-bold mt-1">
+            <span className="text-[9px] text-gray-900 font-mono font-bold mt-0.5">
               SCAN FOR ENTRY
             </span>
           </div>
 
+          {/* Dynamic Invitation Code Overlay Badge (Bottom Right over flyer's sample code badge) */}
+          <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 bg-gradient-to-r from-[#f5d77f] via-[#fceab0] to-[#e5be56] border-2 border-[#b8860b] px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl shadow-xl text-center">
+            <p className="text-[9px] sm:text-[10px] font-sans font-bold text-[#07162c] uppercase tracking-wider">
+              Invitation Code:
+            </p>
+            <p className="text-sm sm:text-xl font-mono font-black text-[#07162c] tracking-wider my-0.5">
+              {guest.invitation_code}
+            </p>
+            <p className="text-[9px] sm:text-[10px] font-sans font-semibold text-[#07162c]">
+              Valid for 1 Person Only
+            </p>
+          </div>
         </div>
 
       </div>

@@ -1,55 +1,7 @@
 import jsPDF from 'jspdf';
 import { Guest } from '../types';
 
-const PORTRAIT_SRC = '/assets/aistudio/WhatsApp_Image_2026-12-03_at_12.22.08_PM_9ec7ba23.jpeg';
-
-function drawRoundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  ctx.closePath();
-}
-
-function drawWrappedText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number
-): number {
-  const words = text.split(/\s+/);
-  let line = '';
-  let currentY = y;
-
-  for (let i = 0; i < words.length; i++) {
-    const testLine = line ? `${line} ${words[i]}` : words[i];
-    const metrics = ctx.measureText(testLine);
-    if (metrics.width > maxWidth && line) {
-      ctx.fillText(line, x, currentY);
-      line = words[i];
-      currentY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line) {
-    ctx.fillText(line, x, currentY);
-    currentY += lineHeight;
-  }
-  return currentY;
-}
+const FLYER_BG_SRC = '/public/assets/aistudio/file_00000000df4c8210b60623d44cd6cbb9_878fdf4b.png';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -77,8 +29,11 @@ export async function renderInvitationToCanvas(
   guest: Guest,
   qrCanvas: HTMLCanvasElement | null
 ): Promise<HTMLCanvasElement> {
-  const width = 1600;
-  const height = 1120;
+  const flyerImg = await loadImage(FLYER_BG_SRC);
+  
+  const width = flyerImg.naturalWidth || 1400;
+  const height = flyerImg.naturalHeight || 1500;
+
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -88,265 +43,95 @@ export async function renderInvitationToCanvas(
     throw new Error('Could not initialize canvas 2D context');
   }
 
-  // 1. Rich Royal Navy & Velvet Background
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#040d1e');
-  bgGrad.addColorStop(0.5, '#07162c');
-  bgGrad.addColorStop(1, '#040b17');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
+  // Draw the original designer flyer background
+  ctx.drawImage(flyerImg, 0, 0, width, height);
 
-  // Subtle baroque damask center glow
-  const centerGlow = ctx.createRadialGradient(width / 2, height / 2, 50, width / 2, height / 2, 700);
-  centerGlow.addColorStop(0, 'rgba(212, 175, 55, 0.12)');
-  centerGlow.addColorStop(1, 'rgba(212, 175, 55, 0)');
-  ctx.fillStyle = centerGlow;
-  ctx.fillRect(0, 0, width, height);
+  // The designer flyer has an invitation code badge at the bottom right around:
+  // x: ~60% to ~95%, y: ~82% to ~93%
+  // Let's cover the sample code area ("DA2612-0001") with a matching gradient patch or overlay,
+  // then render the guest's unique invitation code crisp and clear in gold.
 
-  // 2. Ornate Baroque Gold Border Frames
-  // Outer thick frame
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 6;
-  drawRoundRect(ctx, 24, 24, width - 48, height - 48, 20);
-  ctx.stroke();
+  const badgeX = width * 0.58;
+  const badgeY = height * 0.835;
+  const badgeW = width * 0.38;
+  const badgeH = height * 0.085;
 
-  // Inner fine gold frame
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)';
-  ctx.lineWidth = 2;
-  drawRoundRect(ctx, 36, 36, width - 72, height - 72, 14);
-  ctx.stroke();
-
-  // Ornate Corner Accents
-  const cornerSize = 55;
-  ctx.strokeStyle = '#f3d37a';
-  ctx.lineWidth = 4;
-  
-  // Top-Left
+  // Draw subtle gold patch to cover the sample code "DA2612-0001"
+  ctx.save();
+  const patchGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + badgeW, badgeY + badgeH);
+  patchGrad.addColorStop(0, '#f5d77f');
+  patchGrad.addColorStop(0.5, '#fceab0');
+  patchGrad.addColorStop(1, '#e5be56');
+  ctx.fillStyle = patchGrad;
   ctx.beginPath();
-  ctx.moveTo(36, 36 + cornerSize);
-  ctx.lineTo(36, 36);
-  ctx.lineTo(36 + cornerSize, 36);
-  ctx.stroke();
-
-  // Top-Right
-  ctx.beginPath();
-  ctx.moveTo(width - 36 - cornerSize, 36);
-  ctx.lineTo(width - 36, 36);
-  ctx.lineTo(width - 36, 36 + cornerSize);
-  ctx.stroke();
-
-  // Bottom-Left
-  ctx.beginPath();
-  ctx.moveTo(36, height - 36 - cornerSize);
-  ctx.lineTo(36, height - 36);
-  ctx.lineTo(36 + cornerSize, height - 36);
-  ctx.stroke();
-
-  // Bottom-Right
-  ctx.beginPath();
-  ctx.moveTo(width - 36 - cornerSize, height - 36);
-  ctx.lineTo(width - 36, height - 36);
-  ctx.lineTo(width - 36, height - 36 - cornerSize);
-  ctx.stroke();
-
-  // 3. Royal Header
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#f3d37a';
-  ctx.font = '600 20px system-ui, -apple-system, sans-serif';
-  ctx.fillText('WITH HEARTS FULL OF THANKSGIVING TO ALMIGHTY GOD', width / 2, 78);
-
-  ctx.fillStyle = '#fbf8f1';
-  ctx.font = 'italic 24px Georgia, serif';
-  ctx.fillText('The Children & Family cordially invite you to the', width / 2, 114);
-
-  // Main 80th Birthday Title
-  ctx.fillStyle = '#f3d37a';
-  ctx.font = 'bold 54px Georgia, "Times New Roman", serif';
-  ctx.fillText('80th Birthday Celebration', width / 2, 178);
-
-  // Gold decorative flourish line
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(width / 2 - 220, 195);
-  ctx.lineTo(width / 2 + 220, 195);
-  ctx.stroke();
-
-  ctx.fillStyle = '#d1d5db';
-  ctx.font = 'italic 22px Georgia, serif';
-  ctx.fillText('in honor of our beloved matriarch', width / 2, 230);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 64px Georgia, "Times New Roman", serif';
-  ctx.fillText('MUM E. O. DADA', width / 2, 296);
-
-  ctx.fillStyle = '#f3d37a';
-  ctx.font = '600 18px system-ui, -apple-system, sans-serif';
-  ctx.fillText('A LIFE OF GRACE, WISDOM AND ENDURING IMPACT', width / 2, 332);
-
-  // 4. Main Body: Left Portrait, Right Event Details
-  const portraitX = 100;
-  const portraitY = 370;
-  const portraitW = 340;
-  const portraitH = 430;
-
-  // Gold Portrait Frame
-  ctx.fillStyle = '#0a1d40';
-  ctx.shadowColor = 'rgba(212, 175, 55, 0.4)';
-  ctx.shadowBlur = 20;
-  drawRoundRect(ctx, portraitX - 6, portraitY - 6, portraitW + 12, portraitH + 12, 18);
+  ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 12);
   ctx.fill();
-  ctx.shadowBlur = 0;
 
-  try {
-    const portrait = await loadImage(PORTRAIT_SRC);
-    ctx.save();
-    drawRoundRect(ctx, portraitX, portraitY, portraitW, portraitH, 12);
-    ctx.clip();
-
-    const imgAspect = portrait.width / portrait.height;
-    const boxAspect = portraitW / portraitH;
-    let sx = 0;
-    let sy = 0;
-    let sw = portrait.width;
-    let sh = portrait.height;
-
-    if (imgAspect > boxAspect) {
-      sw = portrait.height * boxAspect;
-      sx = (portrait.width - sw) / 2;
-    } else {
-      sh = portrait.width / boxAspect;
-      sy = 0; // object-top
-    }
-    ctx.drawImage(portrait, sx, sy, sw, sh, portraitX, portraitY, portraitW, portraitH);
-    ctx.restore();
-  } catch {
-    ctx.fillStyle = '#0c2147';
-    drawRoundRect(ctx, portraitX, portraitY, portraitW, portraitH, 12);
-    ctx.fill();
-  }
-
-  ctx.strokeStyle = '#d4af37';
+  ctx.strokeStyle = '#b8860b';
   ctx.lineWidth = 3;
-  drawRoundRect(ctx, portraitX, portraitY, portraitW, portraitH, 12);
   ctx.stroke();
 
-  // Right Side: Event Details Box
-  const infoX = 490;
-  const infoY = 370;
-  const infoW = 1010;
-  const infoH = 430;
+  // Render Guest's Unique Code on the badge
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#07162c';
+  ctx.font = 'bold 36px "Courier New", Courier, monospace';
+  ctx.fillText(guest.invitation_code, badgeX + badgeW / 2, badgeY + badgeH * 0.52);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-  drawRoundRect(ctx, infoX, infoY, infoW, infoH, 16);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  ctx.textAlign = 'left';
-
-  // Date & Time
-  ctx.fillStyle = '#f3d37a';
   ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText('DATE & TIME', infoX + 45, infoY + 55);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 28px Georgia, serif';
-  ctx.fillText('Saturday, 26th December, 2026 · 12:00 Noon Prompt', infoX + 45, infoY + 92);
+  ctx.fillText('Invitation Code:', badgeX + badgeW / 2, badgeY + badgeH * 0.22);
 
-  // Venue
-  ctx.fillStyle = '#f3d37a';
-  ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText('VENUE', infoX + 45, infoY + 155);
-  ctx.fillStyle = '#fbf8f1';
-  ctx.font = '500 22px system-ui, -apple-system, sans-serif';
-  drawWrappedText(
-    ctx,
-    'NUT Events Hall, Adjacent to Oluyole Police Station, Off Town Planning, Ring Road, Ibadan',
-    infoX + 45,
-    infoY + 190,
-    infoW - 90,
-    30
-  );
+  ctx.font = '600 14px system-ui, -apple-system, sans-serif';
+  ctx.fillText('Valid for 1 Person Only', badgeX + badgeW / 2, badgeY + badgeH * 0.82);
+  ctx.restore();
 
-  // Dress Code
-  ctx.fillStyle = '#f3d37a';
-  ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText('DRESS CODE', infoX + 45, infoY + 280);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '600 22px system-ui, -apple-system, sans-serif';
-  drawWrappedText(
-    ctx,
-    'White attire with any shade of blue as headgear (gele) or cap.',
-    infoX + 45,
-    infoY + 315,
-    infoW - 90,
-    30
-  );
+  // Also render guest name badge and QR code on the top or side if desired, 
+  // or place QR code neatly at bottom left so scanning works for check-in!
+  if (qrCanvas) {
+    const qrSize = 130;
+    const qrX = width * 0.06;
+    const qrY = height * 0.79;
 
-  // Divider Line
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
-  ctx.lineWidth = 1.5;
+    // White backing for QR
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX, qrY, qrSize + 20, qrSize + 45, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, qrX + 10, qrY + 8, qrSize, qrSize);
+
+    ctx.fillStyle = '#07162c';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 12px "Courier New", Courier, monospace';
+    ctx.fillText('SCAN FOR ENTRY', qrX + (qrSize + 20) / 2, qrY + qrSize + 28);
+  }
+
+  // Render Guest Name badge at top-left or top-center
+  ctx.save();
+  const nameBoxW = 420;
+  const nameBoxH = 70;
+  const nameBoxX = width * 0.06;
+  const nameBoxY = height * 0.04;
+
+  ctx.fillStyle = 'rgba(7, 22, 44, 0.85)';
   ctx.beginPath();
-  ctx.moveTo(100, 835);
-  ctx.lineTo(width - 100, 835);
-  ctx.stroke();
-
-  // 5. Bottom Section: Guest Pass & QR Code
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#f3d37a';
-  ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText('OFFICIAL ADMISSION PASS', 100, 872);
-
-  ctx.fillStyle = '#9ca3af';
-  ctx.font = '400 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText('Registered Guest:', 100, 902);
-
-  ctx.fillStyle = '#fbf8f1';
-  ctx.font = 'bold 34px Georgia, serif';
-  ctx.fillText(guest.full_name, 100, 946);
-
-  // Invitation Code Badge
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-  drawRoundRect(ctx, 100, 968, 270, 52, 10);
+  ctx.roundRect(nameBoxX, nameBoxY, nameBoxW, nameBoxH, 14);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)';
-  ctx.stroke();
-  ctx.fillStyle = '#f3d37a';
-  ctx.font = 'bold 26px "Courier New", Courier, monospace';
-  ctx.fillText(guest.invitation_code, 122, 1003);
-
-  // Valid for 1 Person Only
-  ctx.fillStyle = 'rgba(212, 175, 55, 0.15)';
-  drawRoundRect(ctx, 390, 968, 270, 52, 10);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)';
-  ctx.stroke();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '600 18px system-ui, -apple-system, sans-serif';
-  ctx.fillText('Valid for 1 Person Only', 418, 1001);
-
-  // RSVP info
-  ctx.fillStyle = '#9ca3af';
-  ctx.font = '500 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText('RSVP: 08038008700, 08038186010', 690, 1001);
-
-  // QR Code Box
-  const qrBoxX = 1300, qrBoxY = 860, qrBoxW = 200, qrBoxH = 180;
-  ctx.fillStyle = '#ffffff';
-  drawRoundRect(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 14);
-  ctx.fill();
-  ctx.strokeStyle = '#d4af37';
+  ctx.strokeStyle = '#f3d37a';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  if (qrCanvas) {
-    ctx.drawImage(qrCanvas, qrBoxX + 35, qrBoxY + 12, 130, 130);
-  }
-  ctx.fillStyle = '#1c1917';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 12px "Courier New", Courier, monospace';
-  ctx.fillText('SCAN FOR ENTRY', qrBoxX + qrBoxW / 2, qrBoxY + 162);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f3d37a';
+  ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
+  ctx.fillText('REGISTERED GUEST:', nameBoxX + 18, nameBoxY + 24);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 22px Georgia, serif';
+  ctx.fillText(guest.full_name, nameBoxX + 18, nameBoxY + 52);
+  ctx.restore();
 
   return canvas;
 }
@@ -384,7 +169,7 @@ export async function downloadInvitationPDF(
   const imgData = canvas.toDataURL('image/jpeg', 0.95);
 
   const pdf = new jsPDF({
-    orientation: 'landscape',
+    orientation: 'portrait',
     unit: 'px',
     format: [canvas.width / 2, canvas.height / 2],
   });
