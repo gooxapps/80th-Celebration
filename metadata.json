@@ -1,0 +1,6 @@
+{
+  "name": "80th Birthday Celebration of Mum E. O. Dada",
+  "description": "Official online invitation and guest registration system for Mum E. O. Dada's 80th birthday celebration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
