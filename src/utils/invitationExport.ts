@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
 import { Guest } from '../types';
 
-const FLYER_BG_SRC = '/public/assets/aistudio/file_00000000df4c8210b60623d44cd6cbb9_878fdf4b.png';
+const FLYER_BG_SRC = '/assets/aistudio/file_00000000df4c8210b60623d44cd6cbb9_878fdf4b.png';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

@@ -81,7 +81,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ guest, showActio
         {/* Flyer Image Container */}
         <div className="relative w-full">
           <img 
-            src="/public/assets/aistudio/file_00000000df4c8210b60623d44cd6cbb9_878fdf4b.png" 
+            src="/assets/aistudio/file_00000000df4c8210b60623d44cd6cbb9_878fdf4b.png" 
             alt="80th Birthday Invitation Flyer - Mum E. O. Dada"
             className="w-full h-auto block"
           />

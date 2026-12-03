@@ -19,11 +19,33 @@ const DEFAULT_SETTINGS: EventSettings = {
     'With hearts full of gratitude to Almighty God, we warmly invite you to join our family in celebrating eighty remarkable years of grace, wisdom, and selfless love.'
 };
 
+const HERO_PORTRAITS = [
+  {
+    id: 'gold',
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-03_at_12.22.08_PM_9ec7ba23.jpeg',
+    alt: 'Mum E. O. Dada in gold and white lace attire',
+    caption: 'Gold & Ivory Grace'
+  },
+  {
+    id: 'blue',
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-03_at_12.22.07_PM__1__bebb6627.jpeg',
+    alt: 'Mum E. O. Dada in royal blue attire and coral beads',
+    caption: 'Royal Blue Elegance'
+  },
+  {
+    id: 'purple',
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-03_at_12.22.07_PM_3790ce6f.jpeg',
+    alt: 'Mum E. O. Dada in regal purple gele and lace attire',
+    caption: 'Regal Celebration'
+  }
+];
+
 export const HomePage: React.FC<HomePageProps> = ({ setCurrentTab }) => {
   const [settings, setSettings] = useState<EventSettings>(DEFAULT_SETTINGS);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [copiedAddress, setCopiedAddress] = useState(false);
-  const [imgError, setImgError] = useState(false);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -76,10 +98,15 @@ export const HomePage: React.FC<HomePageProps> = ({ setCurrentTab }) => {
     .map((n) => n.trim())
     .filter(Boolean);
 
+  const featuredPortrait = HERO_PORTRAITS[featuredIndex];
+  const companionPortraits = HERO_PORTRAITS.map((item, idx) => ({ ...item, idx })).filter(
+    (item) => item.idx !== featuredIndex
+  );
+
   return (
     <div className="min-h-screen bg-[#07142b] text-[#fbf8f1] overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative py-12 sm:py-20 lg:py-24 bg-gradient-to-b from-[#0a1b3a] via-[#07142b] to-[#050e1f]">
+      <section className="relative py-10 sm:py-16 lg:py-20 bg-gradient-to-b from-[#0a1b3a] via-[#07142b] to-[#050e1f]">
         {/* Subtle Gold Corner Filigree SVG */}
         <svg
           aria-hidden="true"
@@ -103,34 +130,82 @@ export const HomePage: React.FC<HomePageProps> = ({ setCurrentTab }) => {
         </svg>
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Honoree Portrait */}
-            <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="w-full max-w-[340px] sm:max-w-[380px] p-2.5 border border-[#d4af37]/45 rounded-2xl bg-[#0a1d40]/60 shadow-2xl">
-                <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-[#0c2147]">
-                  {!imgError ? (
-                    <img
-                      src="/assets/aistudio/WhatsApp_Image_2026-12-03_at_12.22.08_PM_9ec7ba23.jpeg"
-                      alt="Portrait of Mum E. O. Dada"
-                      referrerPolicy="no-referrer"
-                      onError={() => setImgError(true)}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#0d234a] to-[#07142b]">
-                      <span className="font-serif text-4xl text-[#f3d37a] mb-2">80</span>
-                      <span className="font-serif text-lg text-white">{settings.honoreeName}</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left: 3-Portrait Royal Triptych Showcase */}
+            <div className="lg:col-span-6">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                {/* Main Featured Portrait */}
+                <div className="sm:col-span-7 p-2 border border-[#d4af37]/50 rounded-2xl bg-[#0a1d40]/70 shadow-2xl">
+                  <div className="relative aspect-[3/4] sm:h-full w-full rounded-xl overflow-hidden bg-[#0c2147]">
+                    {!failedImages[featuredPortrait.id] ? (
+                      <img
+                        src={featuredPortrait.src}
+                        alt={featuredPortrait.alt}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImages((prev) => ({ ...prev, [featuredPortrait.id]: true }))
+                        }
+                        className="w-full h-full object-cover object-top transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#0d234a] to-[#07142b]">
+                        <span className="font-serif text-4xl text-[#f3d37a] mb-2">80</span>
+                        <span className="font-serif text-lg text-white">{settings.honoreeName}</span>
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050e1f]/90 via-[#050e1f]/40 to-transparent px-4 py-3">
+                      <p className="text-xs tracking-widest uppercase text-[#f3d37a] font-medium">
+                        {featuredPortrait.caption}
+                      </p>
                     </div>
-                  )}
+                  </div>
+                </div>
+
+                {/* Two Companion Portraits */}
+                <div className="sm:col-span-5 grid grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-4">
+                  {companionPortraits.map((portrait) => (
+                    <button
+                      key={portrait.id}
+                      type="button"
+                      onClick={() => setFeaturedIndex(portrait.idx)}
+                      aria-label={`Feature portrait: ${portrait.caption}`}
+                      className="group p-1.5 border border-[#d4af37]/35 hover:border-[#f3d37a] rounded-xl bg-[#0a1d40]/60 shadow-lg transition-colors text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+                    >
+                      <div className="relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-[#0c2147]">
+                        {!failedImages[portrait.id] ? (
+                          <img
+                            src={portrait.src}
+                            alt={portrait.alt}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [portrait.id]: true }))
+                            }
+                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center p-3 text-center bg-[#0d234a]">
+                            <span className="font-serif text-sm text-[#f3d37a]">
+                              {portrait.caption}
+                            </span>
+                          </div>
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050e1f]/85 via-[#050e1f]/35 to-transparent px-3 py-2">
+                          <p className="text-[11px] tracking-wider uppercase text-[#f3d37a] font-medium truncate">
+                            {portrait.caption}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
-              <p className="mt-4 text-xs tracking-[0.2em] uppercase text-[#e7c974] text-center">
-                {settings.honoreeName} · 80 Glorious Years
+              <p className="mt-3 text-xs tracking-[0.18em] uppercase text-[#e7c974]/90 text-center">
+                {settings.honoreeName} · Celebrating 80 Glorious Years
               </p>
             </div>
 
-            {/* Invitation Typography & Primary Action */}
-            <div className="lg:col-span-7 text-center lg:text-left space-y-6">
+            {/* Right: Invitation Typography & Primary Action */}
+            <div className="lg:col-span-6 text-center lg:text-left space-y-6">
               <div className="space-y-3">
                 <p
                   className="text-lg sm:text-xl italic text-[#f3d37a]"
@@ -141,7 +216,7 @@ export const HomePage: React.FC<HomePageProps> = ({ setCurrentTab }) => {
                 <h1
                   className="font-serif font-bold text-[#fbf8f1] leading-[1.1] tracking-tight"
                   style={{
-                    fontSize: 'clamp(2.25rem, 4.4vw, 3.75rem)',
+                    fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)',
                     textWrap: 'balance'
                   }}
                 >
@@ -164,7 +239,7 @@ export const HomePage: React.FC<HomePageProps> = ({ setCurrentTab }) => {
               <div className="w-24 h-px bg-[#d4af37]/50 mx-auto lg:mx-0" />
 
               {/* Clean Unboxed Key Event Facts */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 py-2 text-left max-w-2xl mx-auto lg:mx-0 border-y border-white/10">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 py-3 text-left max-w-2xl mx-auto lg:mx-0 border-y border-white/10">
                 <div>
                   <p className="text-[11px] uppercase tracking-widest text-[#d4af37] font-semibold mb-1">
                     Date
