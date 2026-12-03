@@ -75,12 +75,9 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, setCurre
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter admin password (default: admin)"
+              placeholder="Enter admin password"
               className="w-full px-4 py-3 bg-black/40 border border-amber-400/30 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 text-sm font-medium"
             />
-            <p className="text-[11px] text-gray-400 mt-1">
-              Hint: Default password is <code className="text-amber-300">admin</code> (can be updated in settings).
-            </p>
           </div>
 
           <button

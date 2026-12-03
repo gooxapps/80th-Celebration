@@ -43,7 +43,7 @@ export default function App() {
   const isAdminTab = currentTab.startsWith('admin');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#071328] font-sans text-white">
+    <div className="min-h-screen flex flex-col bg-[#071328] font-sans text-white pb-16 md:pb-0">
       
       {!isAdminTab && (
         <Navbar 

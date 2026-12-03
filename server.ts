@@ -31,44 +31,9 @@ if (!fs.existsSync(SETTINGS_FILE)) {
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(defaultSettings, null, 2));
 }
 
-// Seed initial guests if empty
+// Initialize guests file as empty array if not exists
 if (!fs.existsSync(GUESTS_FILE)) {
-  const initialGuests = [
-    {
-      id: "g_1",
-      full_name: "Adeola Johnson",
-      phone_number: "08012345678",
-      email: "adeola@gmail.com",
-      invitation_code: "DA26K7-Q9F3",
-      status: "Registered",
-      checked_in: false,
-      checked_in_at: null,
-      created_at: new Date(Date.now() - 86400000 * 2).toISOString()
-    },
-    {
-      id: "g_2",
-      full_name: "Olumide Dada",
-      phone_number: "08038008700",
-      email: "olumide@dada.org",
-      invitation_code: "DA26R2-M8LX",
-      status: "Registered",
-      checked_in: true,
-      checked_in_at: new Date(Date.now() - 3600000).toISOString(),
-      created_at: new Date(Date.now() - 86400000).toISOString()
-    },
-    {
-      id: "g_3",
-      full_name: "Folashade Adebayo",
-      phone_number: "08098765432",
-      email: "",
-      invitation_code: "DA26P9-T4ZW",
-      status: "Registered",
-      checked_in: false,
-      checked_in_at: null,
-      created_at: new Date().toISOString()
-    }
-  ];
-  fs.writeFileSync(GUESTS_FILE, JSON.stringify(initialGuests, null, 2));
+  fs.writeFileSync(GUESTS_FILE, JSON.stringify([], null, 2));
 }
 
 function getGuests() {
