@@ -1,5 +1,4 @@
 import express, { type Express } from 'express';
-import { createServer as createViteServer } from 'vite';
 import { neon } from '@neondatabase/serverless';
 
 type Guest = { id:string; full_name:string; phone_number:string; email:string; invitation_code:string; status:string; checked_in:boolean; checked_in_at:string|null; created_at:string };
@@ -28,5 +27,5 @@ export async function createApp():Promise<Express>{
  app.get('/api/guests/export/csv',async(_req,res)=>{try{let csv='Registration ID,Guest Name,Phone Number,Email,Invitation Code,Status,Checked In,Checked In At,Registration Date\n';for(const g of await guests())csv+=`"${g.id}","${g.full_name}","${g.phone_number}","${g.email||'Not provided'}","${g.invitation_code}","${g.status}","${g.checked_in?'Yes':'No'}","${g.checked_in_at||''}","${g.created_at}"\n`;res.setHeader('Content-Type','text/csv');res.setHeader('Content-Disposition','attachment; filename=mum_dada_80th_guests.csv');res.send(csv)}catch(e){fail(res,e)}});
  return app;
 }
-async function start(){const app=await createApp(),vite=await createViteServer({server:{middlewareMode:true},appType:'spa'});app.use(vite.middlewares);app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Server started'))}
+async function start(){const { createServer: createViteServer } = await import('vite'); const app=await createApp(),vite=await createViteServer({server:{middlewareMode:true},appType:'spa'});app.use(vite.middlewares);app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Server started'))}
 if(process.env.VERCEL!=='1')start().catch(e=>{console.error(e);process.exit(1)});
